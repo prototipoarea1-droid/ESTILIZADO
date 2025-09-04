@@ -1,0 +1,654 @@
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Conecte a Independência</title>
+<style>
+:root{
+  --bg:#0b0f1a; /* fundo escuro azulado */
+  --surface:#10172a; /* cartões */
+  --muted:#8892b0; /* texto secundário */
+  --text:#e6e9ef; /* texto principal */
+  --accentA:#6d28d9; /* roxo vivo */
+  --accentB:#059669; /* verde vivo */
+  --accentC:#f59e0b; /* dourado vivo */
+  --danger:#ef4444; /* vermelho */
+  --ok:#10b981; /* verde sucesso */
+  --radius:18px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --svgNS: 'http://www.w3.org/2000/svg';
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:radial-gradient(1200px 700px at 10% -10%, rgba(109,40,217,.25),
+  transparent 60%),
+  radial-gradient(1000px 600px at 110% 0%, rgba(5,150,105,.18), transparent 60%),
+  var(--bg);
+  color:var(--text); font:500 16px/1.5 "Inter", system-ui, -apple-system, Segoe UI, Roboto,
+  Arial, sans-serif;
+  transition: all 0.3s ease;
+}
+header{
+  position:sticky; top:0; z-index:20; backdrop-filter:blur(8px);
+  background:linear-gradient(180deg, rgba(11,15,26,.85), rgba(11,15,26,.65));
+  border-bottom:1px solid rgba(255,255,255,.06);
+  transition: background 0.3s;
+}
+.wrap{max-width:1100px; margin:0 auto; padding:18px 20px;}
+.title{display:flex; align-items:center; gap:14px}
+.logo{
+  width:42px; height:42px; border-radius:12px; display:grid; place-items:center;
+  background:conic-gradient(from 210deg, var(--accentA), var(--accentB), var(--accentC));
+  box-shadow:0 8px 24px rgba(109,40,217,.35), 0 12px 32px rgba(5,150,105,.25);
+  font-weight:900; animation: rotateLogo 10s linear infinite;
+}
+@keyframes rotateLogo {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+h1{font-size:clamp(20px, 2.4vw, 28px); margin:0}
+.muted{color:var(--muted)}
+.bar{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+button, select{
+  border:none; border-radius:12px; padding:12px 14px; background:var(--surface);
+  color:var(--text);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+  transition: all 0.2s;
+}
+button{
+  cursor:pointer;
+}
+button:hover{transform:translateY(-1px); box-shadow:0 4px 12px rgba(109,40,217,.2);} 
+button.primary{
+  background:linear-gradient(135deg, var(--accentA), var(--accentB));
+  box-shadow:0 10px 20px rgba(109,40,217,.25), 0 12px 26px rgba(5,150,105,.15);
+  font-weight:700;
+}
+button.primary:hover{transform:translateY(-2px); box-shadow:0 12px 24px rgba(109,40,217,.3);} 
+button.ghost{background:transparent; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+button:disabled{opacity:.5; cursor:not-allowed}
+main{max-width:1100px; margin:24px auto; padding:0 20px; display:grid; gap:18px; grid-template-columns:1.2fr .8fr}
+@media (max-width: 980px){ main{grid-template-columns:1fr} }
+.panel{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--radius); box-shadow:var(--shadow); transition: transform 0.3s;}
+.panel:hover{transform: translateY(-4px);} 
+.panel .head{display:flex; justify-content:space-between; align-items:center; padding:14px
+16px; border-bottom:1px solid rgba(255,255,255,.06)} 
+.panel .body{padding:16px}
+.row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.optwrap{display:flex; gap:8px; align-items:center}
+.optwrap label{font-size:14px; color:var(--muted); cursor: pointer;}
+.grid{display:grid; gap:14px; grid-template-columns: repeat(2, 1fr)}
+@media (max-width: 720px){ .grid{grid-template-columns:1fr} }
+#graph{width:100%; height:420px; background:radial-gradient(800px 400px at 50% -10%,
+  rgba(109,40,217,.1), transparent 60%), var(--surface);
+  border-radius:calc(var(--radius) - 6px); border:1px dashed rgba(255,255,255,.1);
+  transition: height 0.3s;}
+.legend{display:flex; flex-wrap:wrap; gap:8px}
+.pill{padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.06); border:1px
+  solid rgba(255,255,255,.08); font-size:12px; transition: background 0.2s;}
+.pill:hover{background:rgba(255,255,255,.12);} 
+.timeline{display:flex; gap:10px; flex-wrap:wrap}
+.step{ background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+  border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px 12px;
+  min-width:120px; transition: box-shadow 0.2s;}
+.step:hover{box-shadow:0 4px 12px rgba(109,40,217,.15);} 
+.step b{display:block}
+.note{font-size:13px; color:var(--muted); transition: color 0.2s;}
+
+/* dialogs */
+dialog{ border:none; border-radius:16px; width:min(720px, 92vw); background:var(--surface);
+  color:var(--text); box-shadow:var(--shadow); animation: fadeIn 0.3s ease;}
+dialog::backdrop{background:rgba(0,0,0,.5); animation: fadeInBg 0.3s ease;}
+@keyframes fadeIn {from{opacity:0; transform:scale(0.95);} to{opacity:1; transform:scale(1);}}
+@keyframes fadeInBg {from{opacity:0;} to{opacity:1;}}
+.modal-head{display:flex; justify-content:space-between; align-items:center; gap:16px;
+  padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.06)} 
+.modal-body{padding:16px}
+code.inline{background:rgba(255,255,255,.06); padding:2px 6px; border-radius:8px}
+
+/* Estilo para checkboxes */
+input[type="checkbox"] {
+  accent-color: var(--accentB);
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.1);
+  transition: all 0.2s;
+}
+input[type="checkbox"]:checked {
+  background: var(--accentB);
+}
+
+/* === FIX 1: keyframes que estavam dentro do <script> (quebrava o JS) === */
+@keyframes drawLine {
+  from { stroke-dashoffset: var(--length, 0); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fadeInNode {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="title">
+      <div class="logo">★</div>
+      <div>
+        <h1>Conecte a Independência</h1>
+        <div class="muted">Descubra como as figuras da Independência do Brasil se
+          conectam.</div>
+      </div>
+    </div>
+    <div class="bar">
+      <button class="ghost" id="btnComoJogar">Como jogar</button>
+      <button class="ghost" id="btnOpcoes">Opções</button>
+      <button class="primary" id="btnAleatorio">Escolha para mim</button>
+    </div>
+  </div>
+</header>
+<main>
+  <!-- Painel esquerdo: seleção e grafo -->
+  <section class="panel">
+    <div class="head">
+      <div class="row">
+        <div class="optwrap">
+          <label for="selA">Figura A</label>
+          <select id="selA"></select>
+        </div>
+        <div class="optwrap">
+          <label for="selB">Figura B</label>
+          <select id="selB"></select>
+        </div>
+        <button class="primary" id="btnConectar">Conectar</button>
+      </div>
+
+      <div class="legend">
+        <span class="pill">Conexão direta = 1 aresta</span>
+        <span class="pill">Caminho mínimo (BFS)</span>
+      </div>
+    </div>
+    <div class="body">
+      <svg id="graph" viewBox="0 0 900 500" aria-label="visualização de conexões"></svg>
+      <p class="note" id="graphNote">Dica: passe o mouse em cima dos nomes para ver detalhes.</p>
+    </div>
+  </section>
+
+  <!-- Painel direito: resultado e dados -->
+  <aside class="panel">
+    <div class="head">
+      <strong>Resultado</strong>
+      <div class="row">
+        <button class="ghost" id="btnExportar" disabled>Exportar JSON</button>
+      </div>
+    </div>
+    <div class="body">
+      <div id="resultado"></div>
+      <hr style="border-color:rgba(255,255,255,.08); margin:16px 0">
+      <div>
+        <h3 style="margin:6px 0 8px">Categorias ativas</h3>
+        <div id="tagsCategorias" class="legend"></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Modal: Como Jogar -->
+<dialog id="modalComo">
+  <div class="modal-head">
+    <h3 style="margin:0">Como jogar</h3>
+    <button class="ghost" onclick="modalComo.close()">Fechar</button>
+  </div>
+  <div class="modal-body">
+    <ol>
+      <li>Escolha duas figuras históricas nos campos <b>Figura A</b> e <b>Figura
+        B</b>.</li>
+      <li>Clique em <b>Conectar</b>. O sistema encontra o <b>caminho mais curto</b>
+        entre elas (quando existir).</li>
+      <li>Veja o <b>grafo</b> com nós (com retratos) e arestas e leia as <b>explicações</b> de cada
+        ligação.</li>
+    </ol>
+    <p>Você também pode clicar em <code class="inline">Escolha para mim</code> para
+      sortear duas figuras.</p>
+    <p>As conexões são consideradas <b>bidirecionais</b> para fins de navegação.</p>
+  </div>
+</dialog>
+
+<!-- Modal: Opções -->
+<dialog id="modalOpcoes">
+  <div class="modal-head">
+    <h3 style="margin:0">Opções</h3>
+    <button class="ghost" onclick="modalOpcoes.close()">Fechar</button>
+  </div>
+  <div class="modal-body">
+    <div class="grid" id="gridOpcoes">
+      <!-- Switches de categorias inseridos por JS -->
+    </div>
+    <p class="note">Ative/desative categorias para filtrar quem aparece nas listas.</p>
+  </div>
+</dialog>
+
+<script>
+// ============================================
+// BANCO DE DADOS (figuras por categoria + conexões)
+// ============================================
+const DB = {
+  categorias: {
+    "Líderes Políticos": [
+      { id: 1, nome: "Dom Pedro I", descricao: "Proclamador da Independência do Brasil em 1822, tornando-se o primeiro imperador do país independente, com papel central na transição do domínio português para a soberania brasileira.", image: "https://i.imgur.com/gNrfzo3.jpeg" },
+      { id: 2, nome: "José Bonifácio", descricao: "Conhecido como o Patriarca da Independência, atuou como conselheiro principal de Dom Pedro I, influenciando decisões políticas chave e promovendo a unidade nacional durante o processo de emancipação.", image: "https://i.imgur.com/bcilZmV.jpeg" },
+      { id: 3, nome: "Diogo Antônio Feijó", descricao: "Padre, político liberal e regente do Império do Brasil, defensor de reformas institucionais e da moderação política no período pós-independência, combatendo o absolutismo e promovendo o federalismo.", image: "https://upload.wikimedia.org/wikipedia/commons/0/0e/Oscar_Pereira_da_Silva_-_Retrato_do_Padre_Diogo_Ant%C3%B4nio_Feij%C3%B3%2C_Acervo_do_Museu_Paulista_da_USP_%28cropped%29.jpg" },
+    ],
+    "Líderes Militares": [
+      { id: 4, nome: "Maria Quitéria", descricao: "Heroína militar baiana que se disfarçou de homem para se alistar no exército e lutou bravamente nas batalhas pela independência na Bahia, simbolizando a participação feminina nas guerras de emancipação.", image: "https://imgur.com/5OFeBTO.jpeg" },
+      { id: 5, nome: "Pierre Labatut", descricao: "General francês mercenário que comandou forças patriotas na Bahia durante as guerras de independência, contribuindo para a expulsão das tropas portuguesas e a consolidação do controle brasileiro na região nordeste.", image: "https://i.imgur.com/F2IHrhN.jpeg" },
+      { id: 6, nome: "Francisco de Lima e Silva", descricao: "Marechal brasileiro e comandante militar que serviu lealmente ao Império, participando de campanhas para suprimir rebeliões e consolidar a unidade territorial após a independência.", image: "https://i.imgur.com/X84ivBo.jpeg" },
+    ],
+    "Mulheres na Independência": [
+      { id: 7, nome: "Maria Leopoldina", descricao: "Imperatriz consorte do Brasil, arquiduquesa austríaca que desempenhou um papel crucial na articulação política da independência, influenciando Dom Pedro I e organizando reuniões secretas para apoiar a separação de Portugal.", image: "https://i.imgur.com/RKwGJA5.jpeg" },
+      { id: 8, nome: "Maria Felipa de Oliveira", descricao: "Líder popular afro-brasileira que organizou resistências armadas contra as forças portuguesas na Ilha de Itaparica, Bahia, utilizando táticas de guerrilha e mobilizando comunidades locais para defender a independência.", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Maria-Felipa.png/220px-Maria-Felipa.png" },
+      { id: 9, nome: "Barbara de Alencar", descricao: "Revolucionária cearense e matriarca de uma família de patriotas, envolvida em movimentos emancipadores no Nordeste, incluindo a Revolução Pernambucana de 1817, e presa por suas atividades contra o domínio português.", image: "https://i.imgur.com/VjQjnxC.jpeg" },
+    ],
+    "Figuras Regionais": [
+      { id: 10, nome: "Frei Caneca", descricao: "Frade carmelita, jornalista e líder da Confederação do Equador em 1824, crítico ferrenho do centralismo imperial e defensor de ideais republicanos e federativos no contexto pós-independência.", image: "https://i.imgur.com/JJq7Z8j.jpeg" },
+      { id: 11, nome: "Cipriano Barata", descricao: "Médico, jornalista e político baiano, fundador de jornais liberais como o 'Sentinela da Liberdade', que propagavam ideias republicanas e criticavam o absolutismo, influenciando o debate político na Bahia e além.", image: "https://upload.wikimedia.org/wikipedia/commons/8/85/Domenico_Failutti_-_Retrato_de_Cipriano_Jos%C3%A9_Barata%2C_Acervo_do_Museu_Paulista_da_USP_%28cropped%29.jpg" },
+      { id: 12, nome: "Domingos José Martins", descricao: "Comerciante e líder maçom que articulou a Revolução Pernambucana de 1817, buscando a independência regional e a formação de uma república, inspirando movimentos subsequentes no Nordeste.", image: "https://i.imgur.com/QRxhblb.jpeg" },
+    ],
+    "Estrangeiros Influentes": [
+      { id: 13, nome: "Thomas Cochrane", descricao: "Almirante britânico contratado pelo Brasil para comandar a esquadra naval, responsável por vitórias decisivas contra as forças portuguesas, garantindo o controle marítimo e a consolidação da independência.", image: "https://i.imgur.com/rfwfNtX.jpeg" },
+      { id: 14, nome: "Lord Beresford", descricao: "Militar britânico que serviu como governador de Portugal durante a ocupação napoleônica, influenciando a política luso-brasileira e contribuindo para as tensões que levaram à transferência da corte para o Brasil e, indiretamente, à independência.", image: "https://upload.wikimedia.org/wikipedia/commons/6/6d/William_Carr_Beresford%2C_Viscount_Beresford_by_Sir_William_Beechey_%282%29.jpg" },
+      { id: 15, nome: "José Inácio de Abreu e Lima", descricao: "General pernambucano que lutou nas guerras de independência na América do Sul, incluindo ao lado de Simón Bolívar, e escreveu sobre história e política, conectando o Brasil a movimentos libertadores continentais.", image: "https://i.imgur.com/pw9wpA5.jpeg" },
+    ],
+  },
+  // Conexões (arestas) – tratadas como bidirecionais no grafo
+  // id's referem-se aos acima; "descricao" explica a ligação histórica.
+  conexoes: [
+    // Núcleo do processo de 1822 (melhoradas e expandidas)
+    { de: 1, para: 2, tipo: "Aliança política e ministerial", descricao: "José Bonifácio atuou como mentor intelectual e ministro de Dom Pedro I, guiando as políticas que culminaram na proclamação da independência e na formação do Império do Brasil." },
+    { de: 1, para: 3, tipo: "Conjuntura política pós-independência", descricao: "Diogo Antônio Feijó participou ativamente da Assembleia Constituinte e da regência imperial, influenciando reformas liberais no reinado de Dom Pedro I e após sua abdicação." },
+    { de: 1, para: 7, tipo: "Casamento e aliança política", descricao: "Maria Leopoldina, como esposa de Dom Pedro I, exerceu influência diplomática e política, organizando conselhos que apoiaram a decisão pela independência e fortalecendo laços internacionais." },
+    { de: 2, para: 7, tipo: "Articulação diplomática conjunta", descricao: "José Bonifácio e Maria Leopoldina colaboraram em negociações secretas e cartas diplomáticas que aceleraram o processo de separação de Portugal, promovendo a unidade das elites brasileiras." },
+    { de: 1, para: 6, tipo: "Comando militar imperial", descricao: "Francisco de Lima e Silva serviu como marechal no exército de Dom Pedro I, participando de campanhas para reprimir rebeliões e consolidar o controle territorial do novo império." },
+    // Bahia e lutas populares/militares (melhoradas e expandidas)
+    { de: 4, para: 5, tipo: "Comando militar e participação em batalhas", descricao: "Maria Quitéria lutou sob o comando de Pierre Labatut nas forças patriotas baianas, destacando-se em combates que expulsaram as tropas portuguesas da região." },
+    { de: 4, para: 8, tipo: "Resistência conjunta na frente baiana", descricao: "Maria Quitéria e Maria Felipa de Oliveira atuaram em frentes complementares de guerrilha e combate direto na Bahia, mobilizando tropas e comunidades contra o domínio português." },
+    { de: 8, para: 5, tipo: "Coordenação em campanhas de resistência baiana", descricao: "Maria Felipa de Oliveira e Pierre Labatut convergiram em ações militares e populares para enfraquecer as forças lusitanas, contribuindo para a vitória patriota na Independência." },
+    { de: 5, para: 6, tipo: "Colaboração em campanhas militares imperiais", descricao: "Pierre Labatut e Francisco de Lima e Silva coordenaram esforços militares no Nordeste, integrando forças estrangeiras e nacionais para consolidar a independência." },
+    { de: 1, para: 5, tipo: "Contratação e comando imperial", descricao: "Dom Pedro I contratou Pierre Labatut para liderar tropas na Bahia, integrando-o ao esforço militar nacional para expulsar os portugueses e unificar o território." },
+    // Intelectuais e imprensa (melhoradas e expandidas)
+    { de: 10, para: 11, tipo: "Compartilhamento de ideais republicanos e jornalísticos", descricao: "Frei Caneca e Cipriano Barata difundiram críticas ao centralismo imperial através de jornais e panfletos, defendendo o republicanismo e o federalismo no período pós-independência." },
+    { de: 11, para: 12, tipo: "Redes políticas e revolucionárias pernambucanas", descricao: "Cipriano Barata manteve vínculos com líderes da Revolução Pernambucana de 1817, como Domingos José Martins, propagando ideias liberais e republicanas no Nordeste." },
+    { de: 10, para: 12, tipo: "Herança e memória revolucionária nordestina", descricao: "Frei Caneca invocou a memória da Revolução Pernambucana liderada por Domingos José Martins na Confederação do Equador, conectando movimentos emancipadores regionais." },
+    { de: 3, para: 10, tipo: "Debates liberais e federativos", descricao: "Diogo Antônio Feijó e Frei Caneca compartilharam pautas liberais e críticas ao autoritarismo central, influenciando o pensamento político no Império e nas rebeliões nordestinas." },
+    { de: 3, para: 11, tipo: "Influência em círculos jornalísticos e liberais", descricao: "Diogo Antônio Feijó apoiou ideias semelhantes às de Cipriano Barata, promovendo reformas liberais e combatendo o conservadorismo no cenário político imperial." },
+    // Força naval e consolidação (melhoradas e expandidas)
+    { de: 1, para: 13, tipo: "Contratação e apoio naval imperial", descricao: "Dom Pedro I contratou Thomas Cochrane para comandar a esquadra brasileira, cujas vitórias navais foram essenciais para bloquear reforços portugueses e assegurar a independência." },
+    { de: 13, para: 5, tipo: "Coordenação em campanhas navais e terrestres combinadas", descricao: "Thomas Cochrane e Pierre Labatut articularam operações navais e terrestres na Bahia, garantindo a superioridade militar brasileira contra as forças lusitanas." },
+    { de: 13, para: 6, tipo: "Integração em esforços militares imperiais", descricao: "Thomas Cochrane colaborou com Francisco de Lima e Silva em campanhas para consolidar o controle naval e territorial, suprimindo resistências portuguesas remanescentes." },
+    // Conexões contextuais adicionais (melhoradas e expandidas)
+    { de: 14, para: 1, tipo: "Influência no contexto luso-brasileiro pré-independência", descricao: "Lord Beresford, como governador militar em Portugal, contribuiu para as tensões políticas que forçaram a transferência da corte e pavimentaram o caminho para a independência proclamada por Dom Pedro I." },
+    { de: 15, para: 11, tipo: "Redes intelectuais e políticas atlânticas", descricao: "José Inácio de Abreu e Lima e Cipriano Barata circularam em círculos liberais transatlânticos, compartilhando ideias sobre republicanismo e independência americana." },
+    { de: 15, para: 10, tipo: "Afinidades em debates republicanos e libertadores", descricao: "José Inácio de Abreu e Lima e Frei Caneca defenderam ideais republicanos e federativos, conectando as lutas brasileiras às revoluções sul-americanas mais amplas." },
+    { de: 9, para: 12, tipo: "Envolvimento em movimentos revolucionários nordestinos", descricao: "Bárbara de Alencar participou de rebeliões semelhantes à Revolução Pernambucana liderada por Domingos José Martins, promovendo a emancipação regional contra Portugal." },
+    // Novas conexões para integrar todos os membros (diretas e indiretas, baseadas em contextos históricos reais)
+    { de: 2, para: 3, tipo: "Colaboração em reformas políticas liberais", descricao: "José Bonifácio e Diogo Antônio Feijó trabalharam em contextos políticos semelhantes, defendendo moderações liberais e a estabilidade institucional no início do Império." },
+    { de: 2, para: 13, tipo: "Apoio à consolidação naval e territorial", descricao: "José Bonifácio, como ministro, endossou a contratação de Thomas Cochrane, integrando esforços diplomáticos e militares para fortalecer o novo império independente." },
+    { de: 7, para: 13, tipo: "Influência diplomática em contratações militares", descricao: "Maria Leopoldina, com sua rede europeia, apoiou indiretamente a contratação de mercenários como Thomas Cochrane, facilitando alianças internacionais para a independência." },
+    { de: 4, para: 1, tipo: "Participação em campanhas imperiais", descricao: "Maria Quitéria lutou em nome do Império sob Dom Pedro I, contribuindo para as vitórias que consolidaram a independência no Nordeste." },
+    { de: 8, para: 1, tipo: "Resistência popular em apoio à proclamação imperial", descricao: "Maria Felipa de Oliveira liderou ações que alinharam com a proclamação de Dom Pedro I, ajudando a expulsar forças portuguesas leais à metrópole." },
+    { de: 9, para: 10, tipo: "Herança revolucionária no Nordeste", descricao: "Bárbara de Alencar influenciou indiretamente movimentos como a Confederação do Equador liderada por Frei Caneca, através de sua família e ideais emancipadores." },
+    { de: 9, para: 11, tipo: "Conexões familiares e ideológicas republicanas", descricao: "Bárbara de Alencar, através de sua prole, conectou-se a redes republicanas semelhantes às de Cipriano Barata, promovendo críticas ao centralismo." },
+    { de: 12, para: 15, tipo: "Participação em revoluções sul-americanas", descricao: "Domingos José Martins inspirou figuras como José Inácio de Abreu e Lima, que lutaram em contextos libertadores continentais semelhantes à Revolução Pernambucana." },
+    { de: 14, para: 2, tipo: "Tensões diplomáticas luso-brasileiras", descricao: "Lord Beresford influenciou a política portuguesa, criando atritos que José Bonifácio explorou para argumentar pela independência brasileira." },
+    { de: 14, para: 7, tipo: "Contexto europeu e transferência da corte", descricao: "Lord Beresford, envolvido na ocupação britânica de Portugal, contribuiu para o ambiente que levou à vinda da corte e ao papel de Maria Leopoldina na independência." },
+    { de: 15, para: 1, tipo: "Apoio indireto às lutas imperiais", descricao: "José Inácio de Abreu e Lima, após lutas na América do Sul, alinhou-se ideologicamente com o império de Dom Pedro I, escrevendo sobre a história da independência brasileira." },
+    { de: 15, para: 12, tipo: "Inspiração em movimentos revolucionários", descricao: "José Inácio de Abreu e Lima foi influenciado pela Revolução Pernambucana de Domingos José Martins, conectando-a às guerras de independência continentais." },
+    { de: 10, para: 3, tipo: "Debates sobre federalismo e liberalismo", descricao: "Frei Caneca e Diogo Antônio Feijó compartilharam visões liberais, com Feijó atuando na regência enquanto Caneca criticava o centralismo em rebeliões." },
+    { de: 11, para: 4, tipo: "Propaganda e mobilização na Bahia", descricao: "Cipriano Barata, através de seus jornais, apoiou indiretamente heróis como Maria Quitéria, divulgando feitos militares baianos durante a independência." },
+    { de: 6, para: 3, tipo: "Aliança em reformas imperiais", descricao: "Francisco de Lima e Silva e Diogo Antônio Feijó colaboraram na regência, com Lima e Silva comandando forças para manter a ordem durante períodos de instabilidade política." },
+    { de: 13, para: 14, tipo: "Conexões britânicas em contextos atlânticos", descricao: "Thomas Cochrane e Lord Beresford, ambos britânicos, operaram em esferas navais e políticas que influenciaram o equilíbrio de poder luso-brasileiro." },
+    { de: 8, para: 9, tipo: "Participação feminina em resistências regionais", descricao: "Maria Felipa de Oliveira e Bárbara de Alencar representaram o engajamento de mulheres em lutas populares e revolucionárias no Nordeste contra o colonialismo." },
+    { de: 5, para: 11, tipo: "Campanhas baianas e apoio jornalístico", descricao: "Pierre Labatut liderou forças na Bahia, onde Cipriano Barata propagou ideias liberais que apoiaram as campanhas militares contra os portugueses." },
+    { de: 2, para: 10, tipo: "Conflitos ideológicos pós-independência", descricao: "José Bonifácio, como ministro centralizador, entrou em conflito com Frei Caneca, que defendia o federalismo na Confederação do Equador." },
+    { de: 7, para: 3, tipo: "Influência em políticas liberais", descricao: "Maria Leopoldina apoiou indiretamente figuras liberais como Diogo Antônio Feijó através de sua advocacy por reformas constitucionais no início do Império." },
+    { de: 4, para: 9, tipo: "Mulheres em contextos revolucionários nordestinos", descricao: "Maria Quitéria e Bárbara de Alencar exemplificaram o papel de mulheres em rebeliões e guerras no Nordeste, conectando lutas locais à independência nacional." },
+    { de: 15, para: 13, tipo: "Mercenários em lutas libertadoras", descricao: "José Inácio de Abreu e Lima e Thomas Cochrane serviram como estrangeiros em campanhas sul-americanas, compartilhando experiências em guerras de independência." },
+    { de: 14, para: 15, tipo: "Influências atlânticas em revoluções americanas", descricao: "Lord Beresford, no contexto europeu, indiretamente afetou movimentos como os de José Inácio de Abreu e Lima, através das dinâmicas imperiais britânicas." },
+    { de: 6, para: 10, tipo: "Supressão de rebeliões imperiais", descricao: "Francisco de Lima e Silva comandou forças que reprimiram a Confederação do Equador liderada por Frei Caneca, mantendo a unidade imperial." },
+    { de: 12, para: 3, tipo: "Herança liberal de movimentos regionais", descricao: "Domingos José Martins influenciou indiretamente liberais como Diogo Antônio Feijó, cujas ideias federativas ecoaram nas revoluções pernambucanas." },
+  ]
+};
+
+// ============================================
+// ESTADO E UTILITÁRIOS
+// ============================================
+const svgNS = 'http://www.w3.org/2000/svg';
+const selA = document.getElementById('selA');
+const selB = document.getElementById('selB');
+const btnConectar = document.getElementById('btnConectar');
+const btnComoJogar = document.getElementById('btnComoJogar');
+const btnOpcoes = document.getElementById('btnOpcoes');
+const btnAleatorio = document.getElementById('btnAleatorio');
+const btnExportar = document.getElementById('btnExportar');
+const graph = document.getElementById('graph');
+const resultado = document.getElementById('resultado');
+const tagsCategorias = document.getElementById('tagsCategorias');
+const modalComo = document.getElementById('modalComo');
+const modalOpcoes = document.getElementById('modalOpcoes');
+const gridOpcoes = document.getElementById('gridOpcoes');
+const graphNote = document.getElementById('graphNote');
+
+// categorias ativas (todas iniciam true)
+const categoriasAtivas = Object.fromEntries(Object.keys(DB.categorias).map(k => [k, true]));
+let currentPath = null;
+let currentExpl = null;
+
+function byId(id){
+  for(const cat of Object.values(DB.categorias)){
+    const f = cat.find(x=>x.id===id); if(f) return f;
+  }
+  return null;
+}
+function todosFigurasFiltradas(){
+  const list = [];
+  for(const [nome, arr] of Object.entries(DB.categorias)){
+    if(!categoriasAtivas[nome]) continue;
+    list.push(...arr);
+  }
+  return list;
+}
+function atualizarTagsCategorias(){
+  tagsCategorias.innerHTML = '';
+  for(const [nome, ativo] of Object.entries(categoriasAtivas)){
+    const span = document.createElement('span');
+    span.className = 'pill';
+    span.textContent = `${ativo ? '✓' : '×'} ${nome}`;
+    tagsCategorias.appendChild(span);
+  }
+}
+function preencherSelects(){
+  const selects = [selA, selB];
+  for(const s of selects){ s.innerHTML = ''; }
+  for(const [nome, arr] of Object.entries(DB.categorias)){
+    if(!categoriasAtivas[nome]) continue;
+    const g = document.createElement('optgroup'); g.label = nome;
+    arr.forEach(f=>{
+      const o = document.createElement('option'); o.value = f.id; o.textContent = f.nome;
+      g.appendChild(o);
+    });
+    selects.forEach(s => s.appendChild(g.cloneNode(true)));
+  }
+}
+function sortearDuasFiguras(){
+  const lista = todosFigurasFiltradas();
+  if(lista.length < 2) return;
+  let a = lista[Math.floor(Math.random()*lista.length)];
+  let b = a; while(b.id===a.id){ b = lista[Math.floor(Math.random()*lista.length)]; }
+  selA.value = a.id; selB.value = b.id;
+}
+
+// Grafo: construir adjacência bidirecional a partir das conexões
+function construirAdj(){
+  const adj = new Map();
+  const ativos = new Set(todosFigurasFiltradas().map(f=>f.id));
+  function add(u,v,info){
+    if(!adj.has(u)) adj.set(u, []);
+    adj.get(u).push({v, info});
+  }
+  for(const c of DB.conexoes){
+    if(!ativos.has(c.de) || !ativos.has(c.para)) continue;
+    add(c.de, c.para, c);
+    add(c.para, c.de, {de:c.para, para:c.de, tipo:c.tipo, descricao:c.descricao});
+  }
+  return adj;
+}
+
+// BFS para caminho mínimo
+function bfs(orig, dest, adj){
+  const q = [orig];
+  const prev = new Map();
+  prev.set(orig, null);
+  const visited = new Set([orig]);
+  while(q.length){
+    const u = q.shift();
+    if(u===dest) break;
+    const viz = adj.get(u) || [];
+    for(const {v} of viz){
+      if(!visited.has(v)){
+        visited.add(v);
+        prev.set(v, u);
+        q.push(v);
+      }
+    }
+  }
+  if(!prev.has(dest)) return null;
+  const path = [];
+  for(let at=dest; at!==null; at=prev.get(at)) path.push(at);
+  path.reverse();
+  return path;
+}
+
+function explicacoesDoCaminho(path){
+  const textos = [];
+  for(let i=0;i<path.length-1;i++){
+    const a = path[i], b = path[i+1];
+    const c = DB.conexoes.find(x=> (x.de===a && x.para===b) || (x.de===b && x.para===a));
+    const A = byId(a), B = byId(b);
+    textos.push({
+      titulo: `${A?.nome} ⇄ ${B?.nome}`,
+      detalhe: c ? `${c.tipo}: ${c.descricao}` : 'Relação contextual.'
+    });
+  }
+  return textos;
+}
+
+// Renderização do grafo do caminho com imagens circulares
+function renderGraph(path){
+  graph.innerHTML = '';
+  const W = 900, H = 500; // Aumentado height para labels
+  const n = path?.length ?? 0;
+  if(n === 0){
+    graphNote.textContent = 'Nenhum caminho encontrado. Tente outras figuras ou ative mais categorias.';
+    return;
+  }
+  const marginX = 80, marginY = 120;
+  const usableW = W - marginX*2;
+  const stepX = n > 1 ? usableW / (n-1) : 0;
+  const y = marginY;
+
+  // defs: gradiente vibrante para arestas e bordas, e filtro blur
+  const defs = document.createElementNS(svgNS, 'defs');
+  const grad = document.createElementNS(svgNS, 'linearGradient');
+  grad.id='g'; grad.setAttribute('x1','0%'); grad.setAttribute('x2','100%');
+  const s1 = document.createElementNS(svgNS, 'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color','var(--accentA)');
+  const s2 = document.createElementNS(svgNS, 'stop'); s2.setAttribute('offset','50%'); s2.setAttribute('stop-color','var(--accentB)');
+  const s3 = document.createElementNS(svgNS, 'stop'); s3.setAttribute('offset','100%'); s3.setAttribute('stop-color','var(--accentC)');
+  grad.append(s1,s2,s3); defs.appendChild(grad);
+  const filter = document.createElementNS(svgNS, 'filter');
+  filter.id = 'blur';
+  const gaussian = document.createElementNS(svgNS, 'feGaussianBlur');
+  gaussian.setAttribute('stdDeviation', '5');
+  filter.appendChild(gaussian);
+  defs.appendChild(filter);
+  graph.appendChild(defs);
+
+  // linhas (arestas) com animação
+  for(let i=0;i<n-1;i++){
+    const x1 = marginX + i*stepX;
+    const x2 = marginX + (i+1)*stepX;
+    const length = Math.abs(x2 - x1);
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', x1); line.setAttribute('y1', y);
+    line.setAttribute('x2', x2); line.setAttribute('y2', y);
+    line.setAttribute('stroke', 'url(#g)'); line.setAttribute('stroke-width', '4');
+    line.setAttribute('stroke-linecap','round');
+    line.setAttribute('stroke-dasharray', length);
+    
+    /* === FIX 2: definir dashoffset inicial + var CSS para animação === */
+    line.setAttribute('stroke-dashoffset', length);
+    line.style.setProperty('--length', length);
+
+    line.style.opacity = '0.9';
+    line.style.animation = 'drawLine 1s ease forwards';
+    graph.appendChild(line);
+  }
+
+  // nós com imagens, bordas e labels
+  const r = 40; // Raio maior para imagens
+  for(let i=0;i<n;i++){
+    const id = path[i];
+    const f = byId(id);
+    const x = marginX + i*stepX;
+    const gnode = document.createElementNS(svgNS, 'g');
+    gnode.setAttribute('class','tip');
+    gnode.style.animation = 'fadeInNode 0.5s ease ' + (i*0.2) + 's forwards';
+    gnode.style.opacity = '0';
+
+    // Clip path para imagem circular
+    const clipId = `clip${id}`;
+    const clip = document.createElementNS(svgNS, 'clipPath');
+    clip.id = clipId;
+    const clipCircle = document.createElementNS(svgNS, 'circle');
+    clipCircle.setAttribute('cx', x); clipCircle.setAttribute('cy', y); clipCircle.setAttribute('r', r);
+    clip.appendChild(clipCircle);
+    const defsLocal = graph.querySelector('defs');
+    defsLocal.appendChild(clip);
+
+    // Glow effect
+    const glow = document.createElementNS(svgNS, 'circle');
+    glow.setAttribute('cx', x); glow.setAttribute('cy', y); glow.setAttribute('r', r + 5);
+    glow.setAttribute('fill', 'url(#g)'); glow.setAttribute('opacity','0.2');
+    glow.setAttribute('filter', 'url(#blur)');
+    gnode.appendChild(glow);
+
+    // Imagem clipada
+    const img = document.createElementNS(svgNS, 'image');
+    img.setAttribute('x', x - r);
+    img.setAttribute('y', y - r);
+    img.setAttribute('width', 2*r);
+    img.setAttribute('height', 2*r);
+    img.setAttribute('href', f.image || 'https://via.placeholder.com/80?text=' + f.nome[0]);
+    img.setAttribute('clip-path', `url(#${clipId})`);
+    gnode.appendChild(img);
+
+    // Borda gradient
+    const border = document.createElementNS(svgNS, 'circle');
+    border.setAttribute('cx', x); border.setAttribute('cy', y); border.setAttribute('r', r);
+    border.setAttribute('fill', 'none'); border.setAttribute('stroke', 'url(#g)'); border.setAttribute('stroke-width', '3');
+    gnode.appendChild(border);
+
+    // Label com wrap se longo
+    const text = document.createElementNS(svgNS, 'text');
+    text.setAttribute('x', x); text.setAttribute('y', y + r + 25);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-size', '13px');
+    text.setAttribute('fill', 'var(--text)');
+    const words = f.nome.split(' ');
+    let line1 = words.slice(0, Math.ceil(words.length / 2)).join(' ');
+    let line2 = words.slice(Math.ceil(words.length / 2)).join(' ');
+    let tspan1 = document.createElementNS(svgNS, 'tspan');
+    tspan1.textContent = line1;
+    text.appendChild(tspan1);
+    if(line2){
+      let tspan2 = document.createElementNS(svgNS, 'tspan');
+      tspan2.setAttribute('x', x); tspan2.setAttribute('dy', '1.2em');
+      tspan2.textContent = line2;
+      text.appendChild(tspan2);
+    }
+    gnode.appendChild(text);
+
+    // Tooltip nativo
+    const title = document.createElementNS(svgNS, 'title');
+    title.textContent = f.descricao;
+    gnode.appendChild(title);
+
+    graph.appendChild(gnode);
+  }
+}
+
+// Inicialização
+function init(){
+  preencherSelects();
+  atualizarTagsCategorias();
+  initOpcoes();
+}
+function initOpcoes(){
+  gridOpcoes.innerHTML = '';
+  for(const nome in categoriasAtivas){
+    const div = document.createElement('div');
+    div.className = 'optwrap row';
+    const chkId = 'chk_' + nome.replace(/\s+/g, '_');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.id = chkId;
+    input.checked = categoriasAtivas[nome];
+    input.addEventListener('change', () => {
+      categoriasAtivas[nome] = input.checked;
+      preencherSelects();
+      atualizarTagsCategorias();
+    });
+    const label = document.createElement('label');
+    label.htmlFor = chkId;
+    label.textContent = nome;
+    div.appendChild(input);
+    div.appendChild(label);
+    gridOpcoes.appendChild(div);
+  }
+}
+
+// Event listeners
+btnComoJogar.addEventListener('click', () => modalComo.showModal());
+btnOpcoes.addEventListener('click', () => modalOpcoes.showModal());
+btnAleatorio.addEventListener('click', () => {
+  sortearDuasFiguras();
+  conectar(); // Conectar automaticamente após sortear
+});
+btnConectar.addEventListener('click', conectar);
+btnExportar.addEventListener('click', () => {
+  if(!currentPath) return;
+  const data = { path: currentPath.map(id => byId(id)?.nome), explicacoes: currentExpl };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'conexao_independencia.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+function conectar(){
+  const a = parseInt(selA.value), b = parseInt(selB.value);
+  if(isNaN(a) || isNaN(b) || a === b){
+    graphNote.textContent = 'Selecione duas figuras diferentes.';
+    return;
+  }
+  const adj = construirAdj();
+  currentPath = bfs(a, b, adj);
+  if(currentPath){
+    renderGraph(currentPath);
+    currentExpl = explicacoesDoCaminho(currentPath);
+    let html = `<h3>Caminho Encontrado: ${currentPath.length - 1} graus de separação</h3><ol>`;
+    currentExpl.forEach(e => html += `<li><strong>${e.titulo}</strong><br>${e.detalhe}</li>`);
+    html += '</ol>';
+    resultado.innerHTML = html;
+    btnExportar.disabled = false;
+    graphNote.textContent = 'Dica: passe o mouse em um nó para ver detalhes.';
+  } else {
+    renderGraph(null);
+    resultado.innerHTML = '<p class="note">Nenhum caminho encontrado entre as figuras selecionadas.</p>';
+    btnExportar.disabled = true;
+    graphNote.textContent = 'Tente ativar mais categorias ou escolher outras figuras.';
+  }
+}
+
+// Chamar init
+init();
+</script>
+</body>
+</html>
